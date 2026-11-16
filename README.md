@@ -89,6 +89,8 @@ The Safebots ecosystem is four repos, each with a single job:
 
 6. **Revocation** — Keys, packages, and Safebox trust can be revoked. Revocations are priority-gossiped (all peers, higher TTL) and processed before any pending claims.
 
+7. **Protocol routing** — Executors (outer Safeboxes) advertise which Protocols they can run via `peer_announce` capabilities (e.g. `protocol:chat`, `protocol:speech`, `model:llm`). Clients query Safenet to find an Executor that can handle a given Protocol type. Safenet does not execute Protocols — it advertises which boxes can and routes requests to them. Protocol execution is a metered service, settled via Safebux.
+
 ---
 
 ## Architecture
@@ -423,6 +425,15 @@ All endpoints are under `/safenet/v1/`. Content type is `application/json`.
 |--------|----------|-------------|
 | `GET` | `/content/<merkleRoot>/<chunkIndex>` | Download an encrypted content chunk |
 | `GET` | `/content/<merkleRoot>/proof/<fileIndex>` | Merkle inclusion proof for a file |
+
+**Protocol routing:**
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/protocols/<safeboxUri>` | List Protocol capabilities advertised by a Safebox |
+| `POST` | `/protocols/route` | Find Executors that can run a given Protocol type. Body: `{ capability: "protocol:chat", trustLevel?: 2 }`. Returns matching attested peers. |
+
+Safenet does not execute Protocols — it advertises which Executors can, using the `capabilities` field in `peer_announce` claims (e.g. `["executor", "protocol:chat", "protocol:speech", "model:llm"]`). The actual Protocol execution goes directly to the Executor's API. Metering for Protocol execution generates Safebux payment claims, settled the same way as package payments.
 
 ### 3. MCP Endpoints (Planned)
 
