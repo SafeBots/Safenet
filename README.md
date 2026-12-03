@@ -1,6 +1,6 @@
 # Safenet
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Source--Available-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.1.0-yellow.svg)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.0.0-green.svg)](package.json)
 [![Tests](https://img.shields.io/badge/tests-210%20passing-brightgreen.svg)](test/)
@@ -678,7 +678,7 @@ New algorithms can be added without protocol changes. The OCP key URI scheme (`d
 
 ## Auditable Images
 
-Both Safenet and [Infrastructure](https://github.com/Safebots/Infrastructure) are open-source. Together they produce auditable disk images with a verifiable chain:
+Both Safenet and [Infrastructure](https://github.com/Safebots/Infrastructure) are source-available. Together they produce auditable disk images with a verifiable chain:
 
 ```
 Source code                    Disk image                     Attestation
@@ -841,6 +841,23 @@ npm test
 
 ---
 
+## Hardware verification boundary
+
+`Verify.safeboxAttestation` validates a signed identity assertion, not a hardware quote. `Verify.boxAttestation` requires a trusted relying-party `verifyHardware(claim, challenge)` adapter and a fresh challenge. Without these it rejects, including when grant policies are supplied. Do not release credentials based on the identity signature, self-reported image hashes, or transparency-log presence alone. The adapter is deployment-specific and must verify the hardware chain, challenge, approved image and key binding; the public HTTP handler requires integration before it can provide grants.
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Safebots Source-Available License v1.1. See [LICENSE](LICENSE). Earlier grants and third-party terms remain in effect.
+
+### Relying-party hardware verification adapter (release candidate)
+
+The Node-only `@safenet/protocol/hardware-verifier` export integrates the
+Infrastructure raw-evidence CLI with `Verify.boxAttestation`. It requires a
+fresh signed challenge, exact quote hash, authenticated image/measurement
+mapping and the expected P-256 identity key. Local auditor policy, signed
+revocation feeds, verifier state and trusted vendor dependencies are required.
+Adapters must return an authenticated `imageHash`, `measurementId` and explicit
+`confidential` status; a bare `{ok:true}` or self-reported confidential flag is
+insufficient. See Infrastructure's `attestation/verify/HARDWARE-VERIFICATION.md`
+for provisioning and invocation. Guest evidence acquisition and live hardware
+validation remain required; do not use unsigned announces for credential release.
