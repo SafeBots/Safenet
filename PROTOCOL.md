@@ -1218,56 +1218,6 @@ auditorRootSecret (per auditor)
 
 The auditor key tree uses `Q.Crypto.delegate()` (HKDF-SHA256 with `info="q.crypto.delegate.<label>"`), the same delegation ceremony used by Safecloud for encryption key derivation. Each derived key can only sign audit attestation claims for its specific topic. The delegation proof included in each claim allows any verifier to trace the chain back to the auditor's root public key.
 
-## 15. Protocol Capability Advertisement and Routing
-
-### 15.1 Overview
-
-Executors (outer Safeboxes) run Protocols — step-by-step workflows that call model runners, HTTPS endpoints, SMTP servers, Web3 signers, and other services. Safenet advertises which Executors can run which Protocols, and routes requests to them. Safenet does not execute Protocols; it is the directory and routing layer.
-
-### 15.2 Capability Vocabulary
-
-The `capabilities` field on `safebox_identity` and `peer_announce` claims carries an array of strings. The following vocabulary is defined for Protocol-related capabilities:
-
-**Infrastructure capabilities** (what the box runs):
-- `registry` — hosts a Safenet registry replica
-- `mirror` — mirrors package content
-- `git-receiver` — accepts git push for publishing
-- `executor` — runs an Executor with Protocol execution, credential proxy, and egress
-- `nameserver` — runs Safenet DNS
-
-**Protocol capabilities** (what Protocols the Executor can run):
-- `protocol:chat` — LLM chat/completion workflows
-- `protocol:speech` — text-to-speech workflows
-- `protocol:transcription` — speech-to-text workflows
-- `protocol:image` — image generation workflows
-- `protocol:video` — video generation workflows
-- `protocol:3d` — 3D model generation workflows
-- `protocol:code` — code generation/review workflows
-- `protocol:custom:<name>` — org-defined custom Protocols
-
-**Model capabilities** (what models the inner Safebox serves via the Executor):
-- `model:llm` — large language model inference
-- `model:vision` — image/vision model inference
-- `model:audio` — audio/speech model inference
-- `model:embedding` — embedding model inference
-
-These are a vocabulary convention, not schema-enforced. Any string is valid in the capabilities array. Unknown capabilities are forwarded during gossip.
-
-### 15.3 Routing Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/safenet/v1/protocols/<safeboxUri>` | List Protocol capabilities for a specific Safebox |
-| `POST` | `/safenet/v1/protocols/route` | Find Executors matching a capability. Body: `{ "capability": "protocol:chat", "trustLevel": 2 }` |
-
-The routing response lists attested peers that advertise the requested capability, sorted by trust level. The client then contacts the Executor's API directly for Protocol execution.
-
-### 15.4 Metering
-
-Protocol execution is a metered service. Each Protocol step that uses a metered resource (model inference, external API call) generates a Safebux payment claim. Settlement follows the same path as package payments: off-chain accumulation as OCP claims, optional on-chain redemption via the OpenClaiming EVM Payments contract. The Executor's System Component records metering claims; Safenet gossips and settles them.
-
----
-
 ## Appendix D: Safenet URIs
 
 ```

@@ -20,7 +20,7 @@
     "lint": "echo 'No linter configured'"
   },
   "keywords": ["safenet", "safebox", "openclaiming", "ocp", "distributed", "registry", "package-manager"],
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
   },
